@@ -31,13 +31,16 @@ A full-stack recruitment assistant with two roles. **Recruiters** upload PDF res
 ## Screenshots
 
 ### Sign Up
-![Sign-up page with role selection]()
+![Sign-up page with role selection](<img width="1359" height="686" alt="Screenshot 2026-12-26 184526" src="https://github.com/user-attachments/assets/37cb2cfe-ab43-49e0-a90e-941ab57537c0" />
+)
 
 ### Candidate Dashboard
-![Candidate dashboard with resume upload and resume list](docs/screenshots/candidate-dashboard.png)
+![Candidate dashboard with resume upload and resume list](<img width="1254" height="600" alt="Screenshot 2026-12-26 190147" src="https://github.com/user-attachments/assets/f3a2389c-6c66-469c-86c6-0d4aea9884e4" />
+)
 
 ### Recruiter Dashboard
-![Recruiter dashboard with job listings and uploaded resumes](docs/screenshots/recruiter-dashboard.png)
+![Recruiter dashboard with job listings and uploaded resumes](<img width="851" height="639" alt="Screenshot 2026-12-26 190218" src="https://github.com/user-attachments/assets/828dedfa-71ec-4e64-9b75-c65ed2344d25" />
+)
 
 ---
 
