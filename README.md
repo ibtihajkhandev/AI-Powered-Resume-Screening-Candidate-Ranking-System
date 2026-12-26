@@ -1,180 +1,132 @@
-# 🤖 AI-Powered Resume Screening & Candidate Ranking System
+# 🤖 AI-Powered Resume Screening & Interview Platform
 
-**Task ID:** AI-2
-**Internship:** Teyzix Core — June Batch 2026
-**Domain:** Artificial Intelligence
-**Assigned:** 20th June 2026 | **Deadline:** 29th June 2026
+Full-stack recruitment assistant: recruiters upload resumes, rank candidates against job descriptions (TF-IDF + skill overlap), get Groq-powered resume feedback, and candidates practice role-specific interviews with scored feedback.
 
----
+**Stack:** FastAPI · React (Vite) · Supabase (Auth, Postgres + RLS, Storage) · Groq (`openai/gpt-oss-120b`) · spaCy · pypdf
 
-## 📌 Overview
-
-This project is an AI-powered resume screening system that automatically processes PDF resumes, extracts candidate information, and ranks applicants against a given job description. It reduces the manual effort of reviewing hundreds of resumes by using NLP and machine learning techniques to score and shortlist candidates.
+🔗 **Live Demo:** `<add Vercel URL>` · **API Docs:** `<add Render URL>/docs`
 
 ---
 
-## 🎯 Objectives
+## ✨ Features
 
-- Upload and process multiple PDF resumes
-- Extract key candidate information (name, email, phone, skills, education, experience)
-- Analyze job descriptions to identify required qualifications
-- Score and rank candidates based on their match with the job description
-- Display results in a clean dashboard and export to CSV
+**Recruiter**
+- Upload up to 10 PDF resumes → text + skill extraction (pypdf + spaCy)
+- Create, edit, delete jobs (required skills auto-checked)
+- Rank candidates: **TF-IDF cosine 60% + skill overlap 40%** (reused from notebook)
+- AI feedback per candidate via Groq: strengths, weaknesses, suggestions, missing keywords, rewritten bullets
+- Skill-gap analysis vs job description
+
+**Candidate**
+- Upload own resume, browse posted jobs
+- **Interview practice (candidate-only):** choose a posted job or enter one manually → get 8 generated questions (3 technical, 3 resume-specific, 2 behavioral) → answer → scored feedback + model answers + strengths/weaknesses
+- Forgot/reset password via Supabase email flow
+
+**Security**
+- Two roles (`recruiter`, `candidate`) stored in protected `profiles` table; JWT verified backend-side
+- Row-level security on all tables (own data only)
+- Service-role key backend-only; never shipped to browser
 
 ---
 
-## 🛠️ Tech Stack
+## 🏗 Architecture
 
-| Component | Library / Tool |
+```mermaid
+flowchart LR
+    FE["React 18 + Vite<br/>Tailwind · shadcn/ui · TanStack Query"]
+    API["FastAPI<br/>/api/v1 · JWT verification"]
+    SVC["Services<br/>pypdf · spaCy · TF-IDF · Groq"]
+    AUTH["Supabase Auth"]
+    DB["Supabase Postgres + RLS<br/>profiles · resumes · jobs<br/>analyses · interview_sessions"]
+    ST["Supabase Storage<br/>private resumes bucket"]
+    GROQ["Groq API<br/>openai/gpt-oss-120b"]
+
+    FE -->|Bearer JWT| API
+    API --> SVC
+    API --> AUTH
+    API --> DB
+    API --> ST
+    SVC --> GROQ
+    FE -.->|Auth SDK| AUTH
+```
+
+**Main flows**
+- **Ranking:** upload resumes → create job → `POST /analyses/run` (TF-IDF + skills) → ranked leaderboard → `POST /analyses/{id}/suggestions` (Groq JSON feedback)
+- **Interview:** candidate picks job + own resume → `POST /interview/start` (Groq generates 8 questions) → answers → `POST /interview/{id}/submit` (Groq evaluates) → results screen
+
+---
+
+## 🗄 Database (Supabase)
+
+| Table | Purpose |
 |---|---|
-| Language | Python 3.x |
-| PDF Text Extraction | `pypdf` |
-| NLP / NER | `spaCy` (en_core_web_sm) |
-| Semantic Matching | `scikit-learn` (TF-IDF + Cosine Similarity) |
-| Data Handling | `pandas` |
-| Table Display | `tabulate` |
-| Environment | Google Colab |
+| `profiles` | user role + name (linked to `auth.users`) |
+| `resumes` | file path, extracted text, skills, candidate name |
+| `jobs` | title, description, required skills, recruiter owner |
+| `analyses` | scores (0–1), skill gaps, Groq `suggestions jsonb` |
+| `interview_sessions` | questions / answers / feedback jsonb, optional `job_id`, `manual_job` |
+| `chat_messages` | reserved for future chat assistant (not mounted) |
+
+SQL order: `supabase/migrations/20261221000000_profiles.sql` → `20261221001000_resumes.sql` → `supabase/setup.sql` → `supabase/interview_practice_fix.sql`
 
 ---
 
-## 📁 Project Structure
+## 🚀 Local Setup
 
+**Prereqs:** Python 3.11+, Node 18+, Supabase project, Groq API key
+
+```powershell
+# Backend
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+# configure backend/.env: SUPABASE_URL, SUPABASE_ANON_KEY,
+# SUPABASE_SERVICE_ROLE_KEY, GROQ_API_KEY
+uvicorn app.main:app --reload
+
+# Frontend (new terminal)
+cd frontend
+npm install
+# configure frontend/.env: VITE_API_URL, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+npm run dev
 ```
-AI-2-Resume-Screening/
-│
-├── resume_screening.ipynb     # Main Google Colab notebook (12 cells)
-├── README.md                  # Project documentation (this file)
-├── SUMMARY.txt                # Brief project summary
-├── ranked_candidates.csv      # Exported results (generated at runtime)
-│
-└── resumes/                   # Folder where uploaded PDFs are saved
-    ├── candidate1.pdf
-    ├── candidate2.pdf
-    └── ...
-```
+
+- API: `http://localhost:8000` · Swagger: `/docs`
+- Frontend: `http://localhost:5173`
+- **Dev tip:** Supabase → Auth → Providers → Email → turn **Confirm email OFF** locally (or confirm users manually in Auth → Users)
+- **Password reset:** add `http://localhost:5173/reset-password` (and prod URL) to Supabase Auth → URL Configuration → Redirect URLs
 
 ---
 
-## ⚙️ How It Works
+## 🧪 Tests
 
-### Pipeline Flow
-
-```
-PDF Resumes
-    ↓
-Text Extraction (pypdf)
-    ↓
-Information Extraction (spaCy + Regex)
-    → Name, Email, Phone, Skills, Education, Experience
-    ↓
-Job Description Analysis (TF-IDF + Skill Keywords)
-    ↓
-Candidate Scoring
-    → Semantic Score (TF-IDF Cosine Similarity) — 60%
-    → Skill Match Score (Keyword Overlap)       — 40%
-    ↓
-Ranked Output + CSV Export
+```powershell
+cd backend
+python -m pytest        # Groq mocked; no real API calls
+cd ..\frontend
+npm run build
 ```
 
-### Scoring Methodology
+Covered: ranking scores, AI feedback parsing, interview question generation + retry, answer evaluation, role/ownership guards (403/400), job edit/delete ownership, empty history.
 
-The final score is a **weighted combination** of two scores:
+---
 
-| Score Component | Weight | Method |
+## ☁️ Deployment
+
+| Part | Platform | Notes |
 |---|---|---|
-| Semantic Similarity | 60% | TF-IDF Cosine Similarity between resume and JD |
-| Skill Match | 40% | Direct keyword overlap between skills lists |
+| Backend | Render / Railway | Build: `pip install -r requirements.txt && python -m spacy download en_core_web_sm` · Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Frontend | Vercel | `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` |
+| DB/Auth/Storage | Supabase | same project |
 
-**Formula:**
-```
-Final Score = (TF-IDF Score × 0.60) + (Skill Match Score × 0.40)
-```
-
-This approach ensures both overall textual relevance and specific skill alignment are rewarded.
+Set backend env vars + `CORS_ORIGINS` with your Vercel URL; update Supabase Site URL / Redirect URLs. **Restart backend after `.env` changes.**
 
 ---
 
-## 🚀 How to Run
+## 🗺 Roadmap
 
-### Step 1 — Open in Google Colab
-Upload `resume_screening.ipynb` to [Google Colab](https://colab.research.google.com) and open it.
-
-### Step 2 — Run Setup Cells
-Run **Cells 1 through 9** in order to install libraries and define all functions.
-
-### Step 3A — Run with Real PDF Resumes
-Run **Cell 10**: A file picker will appear. Select your PDF resume files. Then paste your job description in the `JOB_DESCRIPTION` variable.
-
-### Step 3B — Run with Sample Test Data (No PDFs needed)
-Run **Cell 12** to test the system with 3 built-in sample candidate profiles.
-
-### Step 4 — Export Results
-Run **Cell 11** to download the ranked results as `ranked_candidates.csv`.
-
----
-
-## 📊 Output
-
-### Ranking Table (printed in Colab)
-```
-╒══════╤════════════╤═════════════╤══════════════╤════════════╤══════════════╕
-│ Rank │ Name       │ Final Score │ Semantic     │ Skill Match│ Skill Gaps   │
-╞══════╪════════════╪═════════════╪══════════════╪════════════╪══════════════╡
-│  1   │ Ali Hassan │   72.50%    │   68.30%     │   80.00%   │     1        │
-│  2   │ Sara Khan  │   55.20%    │   50.10%     │   63.00%   │     3        │
-│  3   │ Bilal Ahmed│   21.40%    │   18.20%     │   26.00%   │     5        │
-╘══════╧════════════╧═════════════╧══════════════╧════════════╧══════════════╛
-```
-
-### Per-Candidate Detail Card
-- Name, Email, Phone
-- Matched skills (strengths)
-- Missing skills (gaps)
-- Extra/bonus skills
-- Education and experience indicators
-
-### CSV Export
-All results are saved to `ranked_candidates.csv` with all fields for further review.
-
----
-
-## 🔍 Features Implemented
-
-- [x] PDF text extraction (multi-page support)
-- [x] Named Entity Recognition for candidate name (spaCy)
-- [x] Regex-based email and phone extraction
-- [x] Skill keyword matching (40+ tech skills)
-- [x] Education and experience detection
-- [x] TF-IDF semantic similarity scoring
-- [x] Weighted final scoring with explainable methodology
-- [x] Strengths and skill gap identification
-- [x] Ranked leaderboard dashboard
-- [x] CSV export
-- [x] Sample test mode (no PDFs required)
-
----
-
-## ⚠️ Limitations
-
-- Name extraction depends on spaCy NER and may miss names in uncommon formats
-- Works best with text-based PDFs; scanned/image PDFs are not supported
-- Skill list is predefined — very niche skills may not be detected
-- Phone number regex covers common formats but may miss unusual ones
-
----
-
-## 👤 Author
-
-**Ibtihaj Ahmed Khan**
-BS Artificial Intelligence — Benazir Bhutto Shaheed University Liyari, Karachi
-GitHub: [ibtihajkhandev](https://github.com/ibtihajkhandev)
-Kaggle: [ibtihajahmedkhan](https://www.kaggle.com/ibtihajahmedkhan)
-Hugging Face: [Ibtihajkhan20](https://huggingface.co/Ibtihajkhan20)
-LinkedIn: [ibtihaj-ahmed-khan](https://www.linkedin.com/in/ibtihaj-ahmed-khan)
-
----
-
-## 🏢 Organization
-
-**Teyzix Core** — June Batch 2026 Internship
-Task: AI-2 | Domain: Artificial Intelligence
+- [ ] Context-bound chat assistant over resumes (simple first, then RAG + pgvector)
+- [ ] Demo seed data & screenshots
+- [ ] Rate-limit friendly UX on Groq calls
