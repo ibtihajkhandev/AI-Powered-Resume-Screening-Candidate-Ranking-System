@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   useMutation,
   useQuery,
@@ -19,6 +20,7 @@ import { useAuth } from "@/lib/auth";
 
 interface ResumeWorkspaceProps {
   role: UserRole;
+  headerAction?: ReactNode;
 }
 
 const RESUMES_QUERY_KEY = ["resumes"];
@@ -29,7 +31,7 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : "The request failed.";
 }
 
-export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
+export function ResumeWorkspace({ role, headerAction }: ResumeWorkspaceProps) {
   const { user, accessToken } = useAuth();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -119,6 +121,8 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
   });
 
   const title = role === "recruiter" ? "Recruiter dashboard" : "Candidate dashboard";
+  const workspaceLabel =
+    role === "recruiter" ? "Recruiter Workspace" : "Candidate Workspace";
   const uploadDescription =
     role === "recruiter"
       ? "Upload candidate resumes to extract contact details, skills, education, and experience."
@@ -126,9 +130,12 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <section>
-        <p className="mb-2 text-sm font-medium capitalize text-primary">{role} workspace</p>
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <section className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="mb-2 text-sm font-medium text-primary">{workspaceLabel}</p>
+          <h1 className="break-words text-3xl font-semibold tracking-tight">{title}</h1>
+        </div>
+        {headerAction && <div className="w-full sm:w-auto">{headerAction}</div>}
       </section>
 
       <Card>
