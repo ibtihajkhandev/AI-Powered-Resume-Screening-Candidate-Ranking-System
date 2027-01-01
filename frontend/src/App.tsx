@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { BackendStatusBanner } from "@/components/BackendStatusBanner";
+import { AppLayout } from "@/components/AppLayout";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { prewarmBackend } from "@/lib/api";
 import { AuthPage } from "@/pages/AuthPage";
@@ -58,38 +59,26 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route
-              path="/recruiter"
               element={
                 <ProtectedRoute role="recruiter">
-                  <RecruiterDashboard />
+                  <AppLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route path="/recruiter" element={<RecruiterDashboard />} />
+              <Route path="/jobs/:id" element={<JobDetail />} />
+            </Route>
             <Route
-              path="/jobs/:id"
-              element={
-                <ProtectedRoute role="recruiter">
-                  <JobDetail />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/candidate"
               element={
                 <ProtectedRoute role="candidate">
-                  <CandidateDashboard />
+                  <AppLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route path="/candidate" element={<CandidateDashboard />} />
+              <Route path="/interview" element={<InterviewPage />} />
+            </Route>
             <Route path="/dashboard" element={<RoleRedirect />} />
-            <Route
-              path="/interview"
-              element={
-                <ProtectedRoute role="candidate">
-                  <InterviewPage />
-                </ProtectedRoute>
-              }
-            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

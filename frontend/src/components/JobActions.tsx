@@ -97,11 +97,12 @@ export function JobActions({ job, onDeleted }: JobActionsProps) {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={openEditDialog} type="button" variant="outline">
+      <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+        <Button className="flex-1 sm:flex-none" onClick={openEditDialog} type="button" variant="outline">
           Edit
         </Button>
         <Button
+          className="flex-1 sm:flex-none"
           onClick={openDeleteDialog}
           type="button"
           variant="destructive"

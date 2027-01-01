@@ -65,11 +65,11 @@ export function RecruiterDashboard() {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-7xl px-4 pt-8">
+      <section className="w-full min-w-0">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 text-sm font-medium text-primary">Recruiter workspace</p>
-            <h1 className="text-3xl font-semibold tracking-tight">Job listings</h1>
+            <h1 className="break-words text-3xl font-semibold tracking-tight">Job listings</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Create a job description, then rank uploaded resumes against it.
             </p>
@@ -90,11 +90,11 @@ export function RecruiterDashboard() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {jobsQuery.data.map((job) => (
-              <Card key={job.id} className="flex flex-col">
+              <Card key={job.id} className="flex min-w-0 w-full flex-col">
                 <CardHeader>
-                  <CardTitle className="text-xl">{job.title}</CardTitle>
+                  <CardTitle className="break-words text-xl">{job.title}</CardTitle>
                   <CardDescription>
                     Created {new Date(job.created_at).toLocaleDateString()}
                   </CardDescription>
@@ -119,9 +119,9 @@ export function RecruiterDashboard() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-3">
                     <JobActions job={job} />
-                    <Link className={buttonVariants()} to={`/jobs/${job.id}`}>
+                    <Link className={`${buttonVariants()} w-full sm:w-auto`} to={`/jobs/${job.id}`}>
                       Run Ranking
                     </Link>
                   </div>

@@ -4,7 +4,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { JobActions } from "@/components/JobActions";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Card,
   CardContent,
@@ -136,8 +135,8 @@ export function JobDetail() {
   const analysisLoadError = analysesQuery.error;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-8">
-      <header className="mb-8">
+    <div className="flex w-full min-w-0 flex-col gap-6">
+      <section>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link className="text-sm font-medium text-primary hover:underline" to="/recruiter">
             &larr; Back to jobs
@@ -148,7 +147,6 @@ export function JobDetail() {
               onDeleted={() => navigate("/recruiter", { replace: true })}
             />
           )}
-          <ThemeToggle />
         </div>
         {jobQuery.isPending ? (
           <p className="mt-5 text-sm text-muted-foreground">Loading job...</p>
@@ -159,8 +157,8 @@ export function JobDetail() {
         ) : (
           <>
             <p className="mb-2 mt-5 text-sm font-medium text-primary">Job ranking</p>
-            <h1 className="text-3xl font-semibold tracking-tight">{jobQuery.data.title}</h1>
-            <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">
+            <h1 className="break-words text-3xl font-semibold tracking-tight">{jobQuery.data.title}</h1>
+            <p className="mt-3 break-words whitespace-pre-wrap text-sm text-muted-foreground">
               {jobQuery.data.description}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -172,9 +170,9 @@ export function JobDetail() {
             </div>
           </>
         )}
-      </header>
+      </section>
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <section className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <Card>
           <CardHeader>
             <CardTitle>Select Resumes</CardTitle>
@@ -428,6 +426,6 @@ export function JobDetail() {
           </div>
         ) : null}
       </Dialog>
-    </main>
+    </div>
   );
 }

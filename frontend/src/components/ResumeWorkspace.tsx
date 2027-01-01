@@ -6,10 +6,7 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { useDropzone } from "react-dropzone";
-import { Link, useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Card,
   CardContent,
@@ -33,8 +30,7 @@ function describeError(error: unknown): string {
 }
 
 export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
-  const { user, accessToken, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user, accessToken } = useAuth();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState("");
@@ -122,20 +118,6 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
     },
   });
 
-  async function handleLogout() {
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      navigate("/login", {
-        replace: true,
-        state: {
-          notice: `Your local session was cleared, but Supabase sign-out failed: ${describeError(error)}`,
-        },
-      });
-    }
-  }
-
   const title = role === "recruiter" ? "Recruiter dashboard" : "Candidate dashboard";
   const uploadDescription =
     role === "recruiter"
@@ -143,24 +125,8 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
       : "Upload a PDF resume to extract and review your profile information.";
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-8">
-      <header className="flex items-center justify-between border-b pb-5">
-        <div>
-          <p className="text-sm font-semibold text-primary">Resume Match</p>
-          <p className="text-sm text-muted-foreground">{user?.email}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          {role === "candidate" && (
-            <Link className="text-sm font-medium text-primary hover:underline" to="/interview">
-              Interview
-            </Link>
-          )}
-          <Button type="button" variant="outline" onClick={handleLogout}>Sign out</Button>
-        </div>
-      </header>
-
-      <section className="py-8">
+    <div className="flex min-w-0 flex-col gap-6">
+      <section>
         <p className="mb-2 text-sm font-medium capitalize text-primary">{role} workspace</p>
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       </section>
@@ -222,7 +188,7 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
         </CardContent>
       </Card>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <section className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <Card>
           <CardHeader>
             <CardTitle>Your resumes</CardTitle>
@@ -270,7 +236,7 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
 
         <ResumeDetails query={detailQuery} selectedId={selectedId} />
       </section>
-    </main>
+    </div>
   );
 }
 

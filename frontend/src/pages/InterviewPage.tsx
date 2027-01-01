@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Card,
   CardContent,
@@ -238,21 +237,15 @@ export function InterviewPage() {
       : Boolean(jobId);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-8">
-      <header className="mb-8 flex items-center justify-between border-b pb-5">
+    <div className="flex w-full min-w-0 flex-col gap-6">
+      <section className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
         <div>
-          <Link className="text-sm font-semibold text-primary" to="/">
-            Resume Match
-          </Link>
-          <p className="mt-1 text-sm text-muted-foreground">Interview practice</p>
+          <h1 className="text-xl font-semibold">Interview practice</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link className="text-sm font-medium text-primary hover:underline" to={`/${user?.role}`}>
-            Back to dashboard
-          </Link>
-        </div>
-      </header>
+        <Link className="text-sm font-medium text-primary hover:underline" to={`/${user?.role}`}>
+          Back to dashboard
+        </Link>
+      </section>
 
       {showingResults ? (
         <section>
@@ -537,7 +530,7 @@ export function InterviewPage() {
           </Card>
         </section>
       )}
-    </main>
+    </div>
   );
 }
 
