@@ -1,9 +1,8 @@
-import io
 import re
-from functools import lru_cache
+from pathlib import Path
+from threading import Lock
 from typing import TypedDict
 
-import spacy
 from pypdf import PdfReader
 
 
@@ -102,22 +101,39 @@ class SpacyModelUnavailableError(RuntimeError):
     pass
 
 
-@lru_cache
-def _load_nlp():
+class NoExtractableTextError(ValueError):
+    pass
+
+
+_nlp = None
+_nlp_lock = Lock()
+
+
+def get_nlp():
+    global _nlp
+    if _nlp is None:
+        with _nlp_lock:
+            if _nlp is None:
+                try:
+                    import spacy
+
+                    _nlp = spacy.load("en_core_web_sm")
+                except OSError as exc:
+                    raise SpacyModelUnavailableError(
+                        "The spaCy model is missing. Install it with "
+                        "`python -m spacy download en_core_web_sm`."
+                    ) from exc
+    return _nlp
+
+
+def extract_pdf_text(pdf_path: str | Path) -> str:
+    reader = PdfReader(str(pdf_path))
     try:
-        return spacy.load("en_core_web_sm")
-    except OSError as exc:
-        raise SpacyModelUnavailableError(
-            "The spaCy model is missing. Install it with "
-            "`python -m spacy download en_core_web_sm`."
-        ) from exc
-
-
-def extract_pdf_text(pdf_bytes: bytes) -> str:
-    reader = PdfReader(io.BytesIO(pdf_bytes))
-    text = "\n".join(page.extract_text() or "" for page in reader.pages).strip()
+        text = "\n".join(page.extract_text() or "" for page in reader.pages).strip()
+    finally:
+        reader.close()
     if not text:
-        raise ValueError("No extractable text was found in the PDF.")
+        raise NoExtractableTextError("No extractable text was found in the PDF.")
     return text
 
 
@@ -135,7 +151,7 @@ def _clean_person_name(person_text: str) -> str:
 
 def extract_resume_fields(text: str) -> ExtractedResume:
     lowered_text = text.lower()
-    document = _load_nlp()(text[:500])
+    document = get_nlp()(text[:500])
     name = next(
         (
             candidate

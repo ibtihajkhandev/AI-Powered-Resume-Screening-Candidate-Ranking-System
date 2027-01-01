@@ -25,7 +25,7 @@ interface ResumeWorkspaceProps {
 }
 
 const RESUMES_QUERY_KEY = ["resumes"];
-const MAX_FILES = 10;
+const MAX_FILES = 1;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 function describeError(error: unknown): string {
@@ -82,6 +82,7 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
   const dropzone = useDropzone({
     accept: { "application/pdf": [".pdf"] },
     maxSize: MAX_FILE_SIZE,
+    maxFiles: MAX_FILES,
     disabled: uploadMutation.isPending,
     onDrop: (acceptedFiles, fileRejections) => {
       setUploadMessage("");
@@ -91,7 +92,7 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
         const reasons = errors.map((error) => {
           if (error.code === "file-too-large") return "over 5 MB";
           if (error.code === "file-invalid-type") return "not a PDF";
-          if (error.code === "too-many-files") return "over the 10-file limit";
+          if (error.code === "too-many-files") return "over the 1-file limit";
           return error.message;
         });
         return `${file.name} (${reasons.join(", ")})`;
@@ -109,7 +110,7 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
       });
       const filesToUpload = validFiles.slice(0, MAX_FILES);
       validFiles.slice(MAX_FILES).forEach((file) => {
-        invalidFiles.push(`${file.name} (over the 10-file limit)`);
+        invalidFiles.push(`${file.name} (over the 1-file limit)`);
       });
 
       setUploadWarning(
@@ -202,7 +203,7 @@ export function ResumeWorkspace({ role }: ResumeWorkspaceProps) {
             )}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            PDF only, max 5 MB each, up to 10 files
+            PDF only, max 5 MB each, up to 1 file
           </p>
           {uploadWarning && (
             <p

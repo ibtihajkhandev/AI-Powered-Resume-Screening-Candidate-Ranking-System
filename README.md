@@ -47,7 +47,7 @@ A full-stack recruitment assistant with two roles. **Recruiters** upload PDF res
 ## Features
 
 ### Recruiter
-- Upload up to 10 PDF resumes at a time (5 MB each)
+- Upload one PDF resume at a time (5 MB maximum)
 - Automatic extraction of name, email, phone, skills and education
 - Create, edit and delete job postings, with required skills detected from the description
 - Ranked candidate leaderboard with skill gaps
@@ -229,6 +229,9 @@ The tests need the three `SUPABASE_*` variables to be set, either in `backend/.e
 | Build Command | `pip install -r requirements.txt && python -m spacy download en_core_web_sm` |
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/health` |
+
+In Render's Environment settings, set `WEB_CONCURRENCY=1` and
+`MALLOC_ARENA_MAX=2` to keep worker and allocator memory use bounded.
 
 Add the backend environment variables. Set `CORS_ORIGINS` without a trailing slash:
 
