@@ -7,6 +7,7 @@ supabase>=2.15,<3.0
 PyJWT[crypto]>=2.10,<3.0
 pypdf>=5.1,<7.0
 spacy>=3.8,<4.0
+en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 scikit-learn>=1.5,<2.0
 groq>=0.20
 tenacity>=9.0
