@@ -238,10 +238,7 @@ export function InterviewPage() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
-      <section className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
-        <div>
-          <h1 className="text-xl font-semibold">Interview practice</h1>
-        </div>
+      <section className="flex justify-end border-b pb-5">
         <Link className="text-sm font-medium text-primary hover:underline" to={`/${user?.role}`}>
           Back to dashboard
         </Link>

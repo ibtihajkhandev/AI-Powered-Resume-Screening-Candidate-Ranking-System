@@ -46,7 +46,7 @@ export function AppLayout() {
         <div className="flex shrink-0 items-center gap-2">
           {user?.role === "candidate" && (
             <Link
-              className="hidden text-sm font-medium text-primary hover:underline sm:inline"
+              className="inline-flex h-9 items-center rounded-md px-2 text-sm font-medium text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
               to="/interview"
             >
               Interview
